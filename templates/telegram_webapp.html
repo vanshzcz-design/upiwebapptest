@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>UPI Loot Pay Web App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root{--bg:#0b1020;--card:#141b31;--card2:#1d2640;--text:#f7f8ff;--muted:#aeb7d3;--accent:#37d67a;--bad:#ff5d6c;--warn:#ffce45}*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(circle at top,#243057,#0b1020 42%);color:var(--text)}.app{max-width:720px;margin:0 auto;padding:18px 14px 90px}.hero{padding:22px;border-radius:28px;background:linear-gradient(135deg,#243057,#141b31);box-shadow:0 20px 45px #0008}.eyebrow{color:var(--accent);font-weight:800;font-size:13px}.title{font-size:26px;font-weight:900;margin:8px 0}.muted{color:var(--muted);font-size:14px;line-height:1.45}.balance{font-size:38px;font-weight:950;margin-top:14px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}.card{background:rgba(20,27,49,.92);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:15px;box-shadow:0 10px 28px #0005}.card h3{margin:0 0 8px;font-size:16px}.stat{font-size:20px;font-weight:900}.tabs{position:fixed;left:0;right:0;bottom:0;background:#0d1427ee;backdrop-filter:blur(16px);display:flex;justify-content:center;border-top:1px solid #ffffff18}.tabs button{background:transparent;color:var(--muted);border:0;padding:13px 10px;min-width:68px;font-weight:800}.tabs button.active{color:var(--accent)}.panel{display:none;margin-top:16px}.panel.active{display:block}.btn{width:100%;border:0;border-radius:16px;padding:13px 14px;margin-top:10px;font-weight:900;background:var(--accent);color:#04140a}.btn.secondary{background:#293451;color:#fff}.btn.danger{background:var(--bad);color:#fff}.input{width:100%;margin-top:10px;padding:14px 15px;border-radius:16px;border:1px solid #ffffff1a;background:#10172b;color:white;font-size:16px}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.item{padding:13px;border-radius:18px;background:#10172b;margin-top:10px;border:1px solid #ffffff12}.toast{position:fixed;top:12px;left:14px;right:14px;max-width:690px;margin:auto;padding:13px 15px;border-radius:16px;background:#1f2a48;color:white;box-shadow:0 12px 40px #0008;display:none;z-index:9}.toast.bad{background:#52202b}.copy{word-break:break-all;font-size:13px;background:#0b1020;border-radius:14px;padding:12px;margin-top:8px}.empty{text-align:center;color:var(--muted);padding:18px}.tag{display:inline-block;padding:5px 8px;border-radius:999px;background:#ffffff12;color:var(--muted);font-size:12px;margin-top:4px}@media(max-width:420px){.balance{font-size:32px}.grid{gap:9px}.card{padding:13px}}
+  </style>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+<main class="app">
+  <section class="hero">
+    <div class="eyebrow">Telegram Web App</div>
+    <div class="title">UPI Loot Pay</div>
+    <div class="muted">Balance, referrals, gifts, withdrawals and tasks — all inside one fast Web App.</div>
+    <div class="balance" id="balance">₹0.00</div>
+    <div class="muted" id="hello">Loading your account...</div>
+  </section>
+
+  <section id="home" class="panel active">
+    <div class="grid">
+      <div class="card"><h3>Total Earned</h3><div class="stat" id="earned">₹0</div></div>
+      <div class="card"><h3>Referrals</h3><div class="stat" id="refs">0</div></div>
+      <div class="card"><h3>Withdrawn</h3><div class="stat" id="withdrawn">₹0</div></div>
+      <div class="card"><h3>Pending</h3><div class="stat" id="pending">0</div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>Your Refer Link</h3><div class="copy" id="refLink">—</div><button class="btn secondary" onclick="copyRef()">Copy Refer Link</button><button class="btn" onclick="claimDaily()">Claim Daily Bonus</button></div>
+  </section>
+
+  <section id="withdraw" class="panel">
+    <div class="card"><h3>UPI Withdrawal</h3><div class="muted">Submit withdrawal request for admin approval.</div><input id="upi" class="input" placeholder="UPI ID, example name@paytm"><input id="amount" class="input" type="number" placeholder="Amount"><button class="btn" onclick="submitWithdraw()">Submit Withdrawal</button></div>
+    <div class="card" style="margin-top:14px"><h3>Redeem Code Withdrawal</h3><div class="muted">Choose an available redeem code from admin stock.</div><div id="redeemList"></div></div>
+  </section>
+
+  <section id="gift" class="panel">
+    <div class="card"><h3>Claim Gift Code</h3><input id="giftCode" class="input" placeholder="Enter gift code"><button class="btn" onclick="claimGift()">Claim Gift</button></div>
+    <div class="card" style="margin-top:14px"><h3>Create Gift Code</h3><div class="row"><input id="giftAmount" class="input" type="number" placeholder="₹ Amount"><input id="giftClaims" class="input" type="number" value="1" min="1" placeholder="Claims"></div><button class="btn secondary" onclick="createGift()">Create Gift</button><div id="createdGift" class="copy" style="display:none"></div></div>
+  </section>
+
+  <section id="tasks" class="panel">
+    <div class="card"><h3>Available Tasks</h3><div id="taskList" class="muted">Loading tasks...</div></div>
+  </section>
+</main>
+<nav class="tabs"><button class="active" onclick="tab('home',this)">Home</button><button onclick="tab('withdraw',this);loadRedeem()">Withdraw</button><button onclick="tab('gift',this)">Gift</button><button onclick="tab('tasks',this);loadTasks()">Tasks</button></nav>
+<script>
+const tg = window.Telegram?.WebApp; if(tg){tg.ready(); tg.expand();}
+let state={};
+function toast(msg,bad=false){const t=document.getElementById('toast');t.textContent=msg;t.className='toast'+(bad?' bad':'');t.style.display='block';setTimeout(()=>t.style.display='none',3000)}
+async function api(path,opts={}){opts.headers={...(opts.headers||{}),'Content-Type':'application/json','X-Telegram-Init-Data':tg?.initData||''};const r=await fetch(path,opts);const j=await r.json().catch(()=>({ok:false,error:'Server error'}));if(!j.ok)throw new Error(j.error||'Request failed');return j}
+function money(v){return '₹'+Number(v||0).toFixed(2)}
+function tab(id,btn){document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}
+async function loadMe(){try{const j=await api('/api/webapp/me');state=j;const u=j.user;balance.textContent=money(u.balance);hello.textContent='Hello, '+u.name;earned.textContent=money(u.total_earned);refs.textContent=u.referral_count;withdrawn.textContent=money(u.total_withdrawn);pending.textContent=j.pending_withdrawals;refLink.textContent=j.referral_link;upi.value=u.upi_id||''}catch(e){toast(e.message,true);hello.textContent='Open this from the Telegram bot Web App button.'}}
+function copyRef(){navigator.clipboard.writeText(state.referral_link||'');toast('Refer link copied!')}
+async function claimDaily(){try{const j=await api('/api/webapp/daily-bonus',{method:'POST',body:'{}'});toast(j.message);loadMe()}catch(e){toast(e.message,true)}}
+async function claimGift(){try{const j=await api('/api/webapp/gift/claim',{method:'POST',body:JSON.stringify({code:giftCode.value})});toast(j.message);giftCode.value='';loadMe()}catch(e){toast(e.message,true)}}
+async function createGift(){try{const j=await api('/api/webapp/gift/create',{method:'POST',body:JSON.stringify({amount:giftAmount.value,max_claims:giftClaims.value})});createdGift.style.display='block';createdGift.textContent=j.code;toast('Gift created');loadMe()}catch(e){toast(e.message,true)}}
+async function submitWithdraw(){try{const j=await api('/api/webapp/withdraw/upi',{method:'POST',body:JSON.stringify({upi_id:upi.value,amount:amount.value})});toast(j.message);amount.value='';loadMe()}catch(e){toast(e.message,true)}}
+async function loadRedeem(){try{const j=await api('/api/webapp/redeem/options');redeemList.innerHTML=j.codes.length?'':'<div class="empty">No redeem codes available.</div>';j.codes.forEach(c=>{const el=document.createElement('div');el.className='item';el.innerHTML=`<b>${c.platform}</b><div class="tag">Value ₹${c.amount} + fee ₹${c.gst_cut}</div><button class="btn secondary">Claim Code</button>`;el.querySelector('button').onclick=()=>claimRedeem(c.id);redeemList.appendChild(el)})}catch(e){toast(e.message,true)}}
+async function claimRedeem(id){try{const j=await api('/api/webapp/redeem/claim',{method:'POST',body:JSON.stringify({code_id:id})});toast('Your code: '+j.code);loadMe();loadRedeem()}catch(e){toast(e.message,true)}}
+async function loadTasks(){try{const j=await api('/api/webapp/tasks');taskList.innerHTML=j.tasks.length?'':'<div class="empty">No active tasks now.</div>';j.tasks.forEach(t=>{const el=document.createElement('div');el.className='item';el.innerHTML=`<b>${t.title}</b><div class="muted">${t.description||''}</div><div class="tag">Reward ₹${t.reward}</div>${t.task_url?`<button class="btn secondary">Open Task</button>`:''}<input class="input" placeholder="Proof / username / screenshot note"><button class="btn" ${t.completed?'disabled':''}>${t.completed?'Completed':'Submit Proof'}</button>`;const buttons=el.querySelectorAll('button');if(t.task_url&&buttons[0])buttons[0].onclick=()=>tg?tg.openLink(t.task_url):window.open(t.task_url,'_blank');buttons[buttons.length-1].onclick=()=>submitTask(t.id,el.querySelector('input').value);taskList.appendChild(el)})}catch(e){toast(e.message,true)}}
+async function submitTask(id,proof){try{const j=await api('/api/webapp/tasks/submit',{method:'POST',body:JSON.stringify({task_id:id,proof_text:proof})});toast(j.message);loadTasks()}catch(e){toast(e.message,true)}}
+loadMe();
+</script>
+</body>
+</html>
